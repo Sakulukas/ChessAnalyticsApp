@@ -1,0 +1,10 @@
+my Features:
+1. import all played games from Chess.com/Lichess, as well as PNGs from OTB games
+2. see Overall W/L rate for white vs black and for different Openings, etc.
+(3.) if time, not that useful: avg centipawn loss
+4. when do I normally lose games? middlegame vs endgame, blunders vs positional, etc. -- also does my position look out of the Opening, Maybe 10-15 moves Deep
+5. more ambitious: create Opening study folder for all of my lichess studies (only at the end, decide later if this is actually useful)
+6. make folder with games of particular interest, with annotations and key insights
+7. Tournament organizer/overview
+
+this is the plan so far, Keep adding in the future
