@@ -14,6 +14,8 @@
 """
 import json
 import io, requests
+import chess, chess.pgn
+import pandas as pd
 
 #1. load dat
 
@@ -46,7 +48,7 @@ def from_lichess(user):
         g = json.loads(line)
         if g["variant"] == "standard":  # skip variants
             yield g["pgn"], g["speed"]
-            
+
 ligames = list(from_lichess("zaizazai"))
 print(len(ligames))
 
@@ -56,4 +58,48 @@ def from_otb(path):
 
 #2. clean/turn usable
 
+ME = {"vinospilo", "zaizazai"}
 
+def to_row(pgn, time_class, source):
+    game = chess.pgn.read_game(io.StringIO(pgn))
+    h = game.headers
+    white = h.get("White", "").lower() in ME
+    return {
+        "source": source,
+        "game_id": h.get("Link") or h.get("Site"),
+        "played_at": h.get("UTCDate", "") + " " + h.get("UTCTime", ""),
+        "time_class": time_class,
+        "my_color": "white" if white else "black",
+        "my_elo": h.get("WhiteElo" if white else "BlackElo"),
+        "opp_elo": h.get("BlackElo" if white else "WhiteElo"),
+        "result": h.get("Result"),
+        "eco": h.get("ECO"),
+        "termination": h.get("Termination"),
+        "plies": sum(1 for _ in game.mainline_moves()),
+        "pgn": pgn,
+    }
+
+rows = [to_row(p, t, "chess.com") for p, t in games]
+rows += [to_row(p, t, "lichess") for p, t in ligames]
+df = pd.DataFrame(rows)
+
+df["played_at"] = pd.to_datetime(df["played_at"], format="%Y.%m.%d %H:%M:%S",
+                                 errors="coerce", utc=True)
+df["my_elo"] = pd.to_numeric(df["my_elo"], errors="coerce")
+df["opp_elo"] = pd.to_numeric(df["opp_elo"], errors="coerce")
+
+# same names on both sites
+df["time_class"] = df["time_class"].replace(
+    {"correspondence": "daily", "ultraBullet": "bullet"})
+
+# result from your point of view: 1 win, 0.5 draw, 0 loss
+white_score = df["result"].map({"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5})
+df["my_score"] = white_score.where(df["my_color"] == "white", 1 - white_score)
+
+# remove or mark problem games
+df = df.drop_duplicates("game_id")
+df = df.dropna(subset=["my_score"])       # unfinished games
+df["too_short"] = df["plies"] < 10        # under 5 moves each
+clean = df[~df["too_short"]]              # implements the definition of too short and remwoves those games
+
+print(clean)
