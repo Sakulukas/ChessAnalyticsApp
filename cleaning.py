@@ -12,10 +12,9 @@
                        positions -game ID, move number, move, FEN, clock and evaluation
     2.5 possible challenges: make certain variables optional, like clock for otb or ratings for otb. mask identity maybe. check for accidentally uploaded duplicates. rating comparisons across platforms, chess.com usually lower than lichess
 """
-import chess
-import io, requests, chess.pgn
+import io, requests
 
-#1. load data
+#1. load dat
 
 HEADERS = {"User-Agent": "MyChessApp/0.1 (contact: you@example.com)"} #for the account
 
@@ -25,14 +24,26 @@ def get(url, **kwargs):
     return r
 
 def from_chesscom(user):
+    i = 0
     arch = f"https://api.chess.com/pub/player/{user.lower()}/games/archives"
     for month in get(arch).json()["archives"]:
         for g in get(month).json()["games"]:
             if g.get("rules") == "chess" and "pgn" in g:  # skip variants
+                i += 1
                 yield g["pgn"], g["time_class"]
+    print(i)
+
+from_chesscom("VinoSpilo")
 
 
 def from_lichess(user):
+    yield get(f"https://api.chess.com/pub/player/{user.lower()}/games/archives", #no need to separate by month
+    params={"clocks": "true", "evals": "true"}).text
 
 def from_otb(path):
+    with open(path, encoding= "utf-8-sig") as f:
+        yield f.read()
+
+#2. clean/turn usable
+
 
