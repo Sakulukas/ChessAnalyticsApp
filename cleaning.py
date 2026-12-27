@@ -12,14 +12,15 @@
                        positions -game ID, move number, move, FEN, clock and evaluation
     2.5 possible challenges: make certain variables optional, like clock for otb or ratings for otb. mask identity maybe. check for accidentally uploaded duplicates. rating comparisons across platforms, chess.com usually lower than lichess
 """
+import json
 import io, requests
 
 #1. load dat
 
 HEADERS = {"User-Agent": "MyChessApp/0.1 (contact: you@example.com)"} #for the account
 
-def get(url, **kwargs):
-    r = requests.get(url, headers=HEADERS, timeout=120, **kwargs)
+def get(url, headers=None, **kwargs):
+    r = requests.get(url, headers={**HEADERS, **(headers or {})}, timeout=120, **kwargs)
     r.raise_for_status()
     return r
 
@@ -36,9 +37,16 @@ print(len(games))
 
 
 def from_lichess(user):
-    yield get(f"https://lichess.org/api/games/user/{user}", #no need to separate by month
-    params={"clocks": "true", "evals": "true"}).text
-
+    r = get(f"https://lichess.org/api/games/user/{user}",
+            headers={"Accept": "application/x-ndjson"},   # one JSON game per line
+            params={"clocks": "true", "evals": "true", "pgnInJson": "true"})
+    for line in r.text.splitlines():
+        if not line.strip():
+            continue
+        g = json.loads(line)
+        if g["variant"] == "standard":  # skip variants
+            yield g["pgn"], g["speed"]
+            
 ligames = list(from_lichess("zaizazai"))
 print(len(ligames))
 
