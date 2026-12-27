@@ -24,21 +24,23 @@ def get(url, **kwargs):
     return r
 
 def from_chesscom(user):
-    i = 0
     arch = f"https://api.chess.com/pub/player/{user.lower()}/games/archives"
     for month in get(arch).json()["archives"]:
         for g in get(month).json()["games"]:
             if g.get("rules") == "chess" and "pgn" in g:  # skip variants
-                i += 1
                 yield g["pgn"], g["time_class"]
-    print(i)
 
-from_chesscom("VinoSpilo")
+games = list(from_chesscom("VinoSpilo"))
+print(len(games))
+
 
 
 def from_lichess(user):
-    yield get(f"https://api.chess.com/pub/player/{user.lower()}/games/archives", #no need to separate by month
+    yield get(f"https://lichess.org/api/games/user/{user}", #no need to separate by month
     params={"clocks": "true", "evals": "true"}).text
+
+ligames = list(from_lichess("zaizazai"))
+print(len(ligames))
 
 def from_otb(path):
     with open(path, encoding= "utf-8-sig") as f:
