@@ -33,10 +33,6 @@ def from_chesscom(user):
             if g.get("rules") == "chess" and "pgn" in g:  # skip variants
                 yield g["pgn"], g["time_class"]
 
-games = list(from_chesscom("VinoSpilo"))
-print(len(games))
-
-
 
 def from_lichess(user):
     r = get(f"https://lichess.org/api/games/user/{user}",
@@ -49,8 +45,6 @@ def from_lichess(user):
         if g["variant"] == "standard":  # skip variants
             yield g["pgn"], g["speed"]
 
-ligames = list(from_lichess("zaizazai"))
-print(len(ligames))
 
 def from_otb(path):
     with open(path, encoding= "utf-8-sig") as f:
@@ -79,27 +73,35 @@ def to_row(pgn, time_class, source):
         "pgn": pgn,
     }
 
-rows = [to_row(p, t, "chess.com") for p, t in games]
-rows += [to_row(p, t, "lichess") for p, t in ligames]
-df = pd.DataFrame(rows)
+if __name__ == "__main__":
 
-df["played_at"] = pd.to_datetime(df["played_at"], format="%Y.%m.%d %H:%M:%S",
-                                 errors="coerce", utc=True)
-df["my_elo"] = pd.to_numeric(df["my_elo"], errors="coerce")
-df["opp_elo"] = pd.to_numeric(df["opp_elo"], errors="coerce")
+    games = list(from_chesscom("VinoSpilo"))
+    print(len(games))
 
-# same names on both sites
-df["time_class"] = df["time_class"].replace(
-    {"correspondence": "daily", "ultraBullet": "bullet"})
+    ligames = list(from_lichess("zaizazai"))
+    print(len(ligames))
 
-# result from your point of view: 1 win, 0.5 draw, 0 loss
-white_score = df["result"].map({"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5})
-df["my_score"] = white_score.where(df["my_color"] == "white", 1 - white_score)
+    rows = [to_row(p, t, "chess.com") for p, t in games]
+    rows += [to_row(p, t, "lichess") for p, t in ligames]
+    df = pd.DataFrame(rows)
 
-# remove or mark problem games
-df = df.drop_duplicates("game_id")
-df = df.dropna(subset=["my_score"])       # unfinished games
-df["too_short"] = df["plies"] < 10        # under 5 moves each
-clean = df[~df["too_short"]]              # implements the definition of too short and remwoves those games
+    df["played_at"] = pd.to_datetime(df["played_at"], format="%Y.%m.%d %H:%M:%S",
+                                    errors="coerce", utc=True)
+    df["my_elo"] = pd.to_numeric(df["my_elo"], errors="coerce")
+    df["opp_elo"] = pd.to_numeric(df["opp_elo"], errors="coerce")
 
-print(clean)
+    # same names on both sites
+    df["time_class"] = df["time_class"].replace(
+        {"correspondence": "daily", "ultraBullet": "bullet"})
+
+    # result from your point of view: 1 win, 0.5 draw, 0 loss
+    white_score = df["result"].map({"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5})
+    df["my_score"] = white_score.where(df["my_color"] == "white", 1 - white_score)
+
+    # remove or mark problem games
+    df = df.drop_duplicates("game_id")
+    df = df.dropna(subset=["my_score"])       # unfinished games
+    df["too_short"] = df["plies"] < 10        # under 5 moves each
+    clean = df[~df["too_short"]]              # implements the definition of too short and remwoves those games
+
+    print(clean)
