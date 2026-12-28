@@ -16,6 +16,7 @@ import json
 import io, requests
 import chess, chess.pgn
 import pandas as pd
+from opening_names import find_opening
 
 #1. load dat
 
@@ -58,6 +59,7 @@ def to_row(pgn, time_class, source):
     game = chess.pgn.read_game(io.StringIO(pgn))
     h = game.headers
     white = h.get("White", "").lower() in ME
+    variation = find_opening(game)
     return {
         "source": source,
         "game_id": h.get("Link") or h.get("Site"),
@@ -68,6 +70,8 @@ def to_row(pgn, time_class, source):
         "opp_elo": h.get("BlackElo" if white else "WhiteElo"),
         "result": h.get("Result"),
         "eco": h.get("ECO"),
+        "opening": variation.split(":")[0],   # e.g. Sicilian Defense
+        "variation": variation,               # e.g. Sicilian Defense: Najdorf Variation
         "termination": h.get("Termination"),
         "plies": sum(1 for _ in game.mainline_moves()),
         "pgn": pgn,
