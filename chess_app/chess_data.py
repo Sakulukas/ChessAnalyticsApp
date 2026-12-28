@@ -2,7 +2,7 @@ from cleaning import to_row, from_chesscom, from_lichess, from_otb, get
 import pandas as pd
 import streamlit as st
 
-@st.chache_data(show_spinner="Loading games...")
+@st.cache_data(show_spinner="Loading games...")
 def load_games():
     rows = [to_row(p, t, "chess.com") for p, t in from_chesscom("VinoSpilo")]
     rows += [to_row(p, t, "lichess") for p, t in from_lichess("zaizazai")]
@@ -25,3 +25,4 @@ def load_games():
     df = df.dropna(subset=["my_score"])       # unfinished games
     df["too_short"] = df["plies"] < 10        # under 5 moves each
     clean = df[~df["too_short"]]              # implements the definition of too short and remwoves those games
+    return clean
