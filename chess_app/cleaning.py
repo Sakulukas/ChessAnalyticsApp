@@ -73,6 +73,7 @@ def to_row(pgn, time_class, source):
         "opening": variation.split(":")[0],   # e.g. Sicilian Defense
         "variation": variation,               # e.g. Sicilian Defense: Najdorf Variation
         "termination": h.get("Termination"),
+        "moves": " ".join(m.uci() for m in game.mainline_moves()) + " ",
         "plies": sum(1 for _ in game.mainline_moves()),
         "pgn": pgn,
     }
