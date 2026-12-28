@@ -4,6 +4,7 @@ import chess.pgn
 import pandas as pd
 import streamlit as st
 from chess_data import load_games
+from scipy.stats import binomtest, fisher_exact
 
 st.title("Openings")
 games = load_games()
@@ -56,3 +57,29 @@ def shares(table):
 
 comparison = pd.DataFrame({text: shares(against), f"all games against {opponent}": shares(general)})
 st.dataframe(comparison.reindex(["win", "draw", "loss"]).fillna(0).round(1))
+
+others = general.drop(against.index)
+
+if others.empty:
+    st.info("You have no other games to compare with.")
+    st.stop()
+
+wins_here = int((against["my_score"] == 1).sum())
+wins_others = int((others["my_score"] == 1).sum())
+
+p = fisher_exact([
+    [wins_here, len(against) - wins_here],
+    [wins_others, len(others) - wins_others],
+]).pvalue
+margin = binomtest(wins_here, len(against)).proportion_ci(method="wilson")
+
+st.subheader("Is the difference more than chance?")
+st.write(f"Win rate in all your other games against {opponent}: {win_rate(others):.0f}%")
+st.write(f"Plausible range for your true win rate against {text}: "
+         f"{margin.low:.0%} to {margin.high:.0%}")
+st.write(f"p-value: {p:.2f}")
+
+if p < 0.05:
+    st.success("This difference would be unusual if it were only chance.")
+else:
+    st.info("There isn't enough evidence that this is more than chance.")
