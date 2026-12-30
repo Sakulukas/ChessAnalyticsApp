@@ -12,7 +12,15 @@ games = load_games()
 detailed = st.checkbox("Show variations")
 column = "variation" if detailed else "opening"
 
-table = games.groupby([column, "my_color"])["my_score"].agg(["count", "mean"])
+amount = st.number_input("Number of openings", min_value=1, value=10)
+
+color = st.radio("My color", ["both", "white", "black"], horizontal=True)
+mine = games if color == "both" else games[games["my_color"] == color]
+
+top = mine[column].value_counts().head(amount).index
+shown = mine[mine[column].isin(top)]
+
+table = shown.groupby([column, "my_color"])["my_score"].agg(["count", "mean"])
 st.dataframe(table.sort_values("count", ascending=False))
 
 st.divider()
