@@ -5,8 +5,7 @@ import chess.engine
 import chess.pgn
 import streamlit as st
 
-STOCKFISH = r"C:\path\to\stockfish.exe"   # change this to your file
-
+STOCKFISH = r"C:\Users\lukas\Downloads\stockfish\stockfish-windows-x86-64-universal.exe"   
 
 def chances(info, color):
     """Expected result for one player: 0 = lost, 0.5 = equal, 1 = won."""
