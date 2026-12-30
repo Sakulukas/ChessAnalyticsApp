@@ -15,7 +15,20 @@ def load_names():
         for name, moves in zip(table["name"], table["pgn"]):
             board = chess.pgn.read_game(io.StringIO(moves)).end().board()
             names[board.epd()] = name   # position -> name
+        add_owen(names)
     return names
+
+def add_owen(names):
+    """currently shows 1.e4 e6 as french, but transposes to owens for me"""
+    board = chess.Board()
+    board.push_san("e4")
+    board.push_san("b6")
+    for move in list(board.legal_moves):
+        board.push(move)
+        board.push_san("e6")
+        names.setdefault(board.epd(), "Owen Defense")
+        board.pop()
+        board.pop()
 
 
 def find_opening(game):
