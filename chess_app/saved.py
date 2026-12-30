@@ -6,7 +6,7 @@ FILE = Path(__file__).parent / "saved_games.json"
 def load_saved():
     if FILE.exists():
         return json.loads(FILE.read_text())
-    return
+    return []
 
 def set_saved(game_id, save):
     ids = load_saved()
@@ -15,4 +15,5 @@ def set_saved(game_id, save):
     elif not save and game_id in ids:
         ids.remove(game_id)
     else:
-        return FILE.write_text(json.dumps(ids, indent=2))
+        return 
+    FILE.write_text(json.dumps(ids, indent=2))
