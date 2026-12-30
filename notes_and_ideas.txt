@@ -1,0 +1,3 @@
+Websites/Ideas I want on my app:
+- OpeningTree (https://www.openingtree.com), be able to click through the moves and see winrates/how I score
+- Make it, so that the Openings are displayed as the correct ones

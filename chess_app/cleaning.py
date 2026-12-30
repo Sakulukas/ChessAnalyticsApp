@@ -66,6 +66,7 @@ def to_row(pgn, time_class, source):
         "played_at": h.get("UTCDate", "") + " " + h.get("UTCTime", ""),
         "time_class": time_class,
         "my_color": "white" if white else "black",
+        "opponent": h.get("Black" if white else "White"),
         "my_elo": h.get("WhiteElo" if white else "BlackElo"),
         "opp_elo": h.get("BlackElo" if white else "WhiteElo"),
         "result": h.get("Result"),
